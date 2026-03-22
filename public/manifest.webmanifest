@@ -1,0 +1,23 @@
+{
+  "name": "局域网传图传字",
+  "short_name": "LAN Share",
+  "description": "同一 Wi‑Fi 下，手机和电脑可直接互传文字、照片和文件。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#356dff",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    }
+  ]
+}

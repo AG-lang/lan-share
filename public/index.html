@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#356dff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="LAN Share" />
+    <title>局域网传图传字</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/style.css?v=3" />
+  </head>
+  <body>
+    <main class="page app-shell">
+      <header class="card app-header" id="appHeader">
+        <div class="app-header-brand">
+          <p class="eyebrow">本地网页 · 手机电脑互传</p>
+          <h1>局域网传图传字</h1>
+          <p class="subtle app-header-description">
+            同一 Wi‑Fi 下，手机和电脑打开同一个地址，就能互传文字、照片和文件。
+          </p>
+        </div>
+
+        <div class="app-header-side">
+          <div class="app-header-meta">
+            <span id="appBuildBadge" class="app-build-badge" hidden>前端 --</span>
+          </div>
+          <p class="hint app-header-tip">桌面端左侧发送、右侧扫码；手机端会自动切换成单列布局。</p>
+        </div>
+      </header>
+
+      <nav class="card section-nav sticky-workspace-nav scroll-target" aria-label="页面导航">
+        <button class="section-nav-btn is-active" type="button" data-target="sendSection">发送</button>
+        <button class="section-nav-btn" type="button" data-target="recordsSection">记录</button>
+        <button class="section-nav-btn" type="button" data-target="journalSection">日记</button>
+        <button
+          class="section-nav-btn"
+          type="button"
+          data-target="deviceManagementSection"
+          data-hide-when-unavailable="true"
+        >
+          管理
+        </button>
+      </nav>
+
+      <section id="pwaInstallHint" class="card pwa-install-hint" hidden>
+        <div class="pwa-install-hint-copy">
+          <strong id="pwaInstallHintTitle">可安装</strong>
+          <p id="pwaInstallHintMessage" class="hint">可将 LAN Share 添加到桌面。</p>
+        </div>
+        <div class="pwa-install-hint-actions">
+          <button id="pwaInstallHintActionBtn" class="secondary small-btn" type="button">安装</button>
+          <button id="pwaInstallHintDismissBtn" class="secondary small-btn" type="button" aria-label="关闭提示">关闭</button>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="workspace-main">
+          <section id="ownerRecoveryPanel" class="card owner-recovery-card" hidden>
+            <div class="feed-header">
+              <div>
+                <p class="eyebrow">主设备恢复</p>
+                <h2>需要时再接管主设备</h2>
+                <p class="subtle section-subtitle">
+                  换浏览器、清缓存或换机器后，可用恢复码把当前设备重新设为主设备。
+                </p>
+              </div>
+            </div>
+            <div class="owner-recovery-grid">
+              <input id="ownerRecoveryCodeInput" type="text" placeholder="输入恢复码，例如：ABCD-EF12-3456" />
+              <button id="ownerRecoveryBtn" class="primary" type="button">恢复当前设备</button>
+            </div>
+            <p class="warning-note">恢复码等同于管理权限，请只在可信局域网和你自己的设备上使用。</p>
+            <p id="ownerRecoveryStatus" class="hint">如需找回主设备，可在这里输入恢复码。</p>
+          </section>
+
+          <section id="sendSection" class="card form-card compose-card compose-workspace scroll-target">
+            <div class="compose-head">
+              <div>
+                <p class="eyebrow">发送</p>
+                <h2>快速发送</h2>
+                <p class="subtle section-subtitle">文字、文件和剪贴板动作都在这里完成。</p>
+              </div>
+            </div>
+
+            <details id="composeSettingsDetails" class="details-panel compose-settings-details">
+              <summary class="details-summary">
+                <div class="details-summary-copy">
+                  <strong>发送选项（可选）</strong>
+                  <span class="hint">名字、设备名和默认标签</span>
+                </div>
+              </summary>
+              <div class="details-body">
+                <div class="compose-identity-grid">
+                  <div>
+                    <label for="sender">你的名字</label>
+                    <input id="sender" type="text" maxlength="30" placeholder="比如：手机 / 电脑 / 谢建" />
+                  </div>
+                  <div>
+                    <label for="deviceName">设备名字</label>
+                    <input id="deviceName" type="text" maxlength="60" placeholder="例如：我的手机 / 办公室电脑 / 前台 iPad" />
+                  </div>
+                </div>
+                <p class="hint">设备名字用于“设备管理 / 设备审批”显示；你的名字只用于每条发送记录。</p>
+
+                <div class="compose-meta-grid">
+                  <div>
+                    <label for="defaultTodoStatus">本条状态</label>
+                    <select id="defaultTodoStatus">
+                      <option value="none">普通记录</option>
+                      <option value="todo">待处理</option>
+                      <option value="doing">处理中</option>
+                      <option value="done">已完成</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="defaultTagsInput">本条标签</label>
+                    <input id="defaultTagsInput" type="text" placeholder="例如：报销, 打印, 重要" />
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="view-tabs compose-tabs" role="tablist" aria-label="发送方式">
+              <button id="messageComposeTab" class="tab-btn is-active" type="button">发文字</button>
+              <button id="fileComposeTab" class="tab-btn" type="button">发文件</button>
+              <button id="voiceComposeTab" class="tab-btn" type="button">发录音</button>
+            </div>
+
+            <section id="messageComposePanel" class="compose-panel">
+              <label for="messageText">发送文字</label>
+              <textarea id="messageText" rows="4" maxlength="100000" placeholder="输入想发送的文字…"></textarea>
+              <div class="compose-submit-row">
+                <button id="sendMessageBtn" class="primary" type="button">发送文字</button>
+              </div>
+
+              <label>剪贴板发送</label>
+              <div id="pasteZone" class="paste-zone" tabindex="0">
+                点击这里后直接粘贴截图、图片或文字。图片会自动上传，文字会自动发送。
+              </div>
+              <div class="action-row compact-row">
+                <button id="readClipboardTextBtn" class="secondary" type="button">读取剪贴板文字</button>
+                <button id="readClipboardImageBtn" class="secondary" type="button">读取剪贴板图片</button>
+              </div>
+              <p class="hint">
+                电脑端可直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd>；若浏览器限制读取权限，可点击上方区域后再粘贴。
+              </p>
+            </section>
+
+            <section id="fileComposePanel" class="compose-panel" hidden>
+              <label for="fileNote">文件说明（可选）</label>
+              <textarea id="fileNote" rows="3" maxlength="100000" placeholder="比如：今晚拍的照片 / 这份文档要打印"></textarea>
+
+              <label for="fileInput">选择照片或文件</label>
+              <div id="dropZone" class="drop-zone" tabindex="0">
+                <strong>把照片或文件拖到这里</strong>
+                <span>电脑支持拖拽；也支持整文件夹上传。手机点下方选择后支持相册多选。</span>
+              </div>
+              <input id="fileInput" type="file" multiple />
+              <input id="folderInput" type="file" webkitdirectory directory multiple hidden />
+
+              <div class="action-row">
+                <button id="uploadBtn" class="primary" type="button">上传文件</button>
+                <button id="pickFolderBtn" class="secondary" type="button">选择文件夹</button>
+                <button id="clearQueueBtn" class="secondary" type="button">清空进度</button>
+              </div>
+              <p class="hint">单个文件最大 1GB，可一次选择多个文件或整个文件夹；单次最多 500 个文件，默认同时并发上传 3 个任务。超过 128MB 的大文件会跳过上传前重复检测。</p>
+
+              <div id="uploadQueue" class="upload-queue">
+                <p class="empty queue-empty">还没有上传任务。</p>
+              </div>
+            </section>
+
+            <section id="voiceComposePanel" class="compose-panel" hidden>
+              <div id="voiceRecorderPanel" class="voice-recorder-panel">
+                <p class="hint">录制一段语音后直接发送。手机端会调起系统录音。</p>
+                <div class="voice-recorder-controls">
+                  <button id="voiceRecordBtn" class="secondary" type="button">开始录音</button>
+                  <span id="voiceRecordStatus" class="voice-recorder-status hint">点击按钮开始录音</span>
+                  <span id="voiceRecordTimer" class="voice-recorder-timer" hidden>00:00</span>
+                </div>
+              <input
+                id="voiceRecordNativeInput"
+                type="file"
+                accept="audio/*,.m4a,.mp3,.aac,.wav,.ogg,.webm,.3gp,.amr,.opus"
+                capture
+                hidden
+              />
+                <div id="voiceRecordPreview" class="voice-recorder-preview" hidden>
+                  <audio id="voiceRecordAudio" controls></audio>
+                  <div class="action-row compact-row">
+                    <button id="voiceRecordSendBtn" class="primary" type="button">发送录音</button>
+                    <button id="voiceRecordDiscardBtn" class="secondary" type="button">丢弃</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+        </div>
+
+        <aside class="workspace-sidebar">
+          <section id="accessStateBanner" class="card access-state-banner" hidden>
+            <div class="access-state-banner-copy">
+              <div class="access-state-heading">
+                <p class="eyebrow">访问状态</p>
+                <span id="accessStateBadge" class="device-badge access-state-badge tone-pending">待批准</span>
+              </div>
+              <h2 id="accessStateTitle">当前设备待主设备批准</h2>
+              <p id="accessStateMessage" class="subtle access-state-message">当前设备已登记，正在等待主设备批准。</p>
+              <p id="accessStateHint" class="hint access-state-hint">
+                请在主设备的“设备管理 → 设备审批”里完成批准；若这是你自己的服务，也可在下方使用恢复码直接接管。
+              </p>
+              <div id="accessStateList" class="access-state-list" hidden></div>
+            </div>
+            <div class="access-state-banner-aside">
+              <div id="accessStateIllustration" class="access-state-illustration" aria-hidden="true"></div>
+              <div class="access-state-banner-actions">
+                <button id="accessStateRefreshBtn" class="secondary" type="button">刷新状态</button>
+              </div>
+            </div>
+          </section>
+
+          <details id="shareSidebarDetails" class="card details-panel share-sidebar-card">
+            <summary class="details-summary share-sidebar-summary">
+              <div class="details-summary-copy">
+                <strong>扫码与连接</strong>
+                <span class="hint">地址、二维码和实时状态</span>
+              </div>
+            </summary>
+
+            <div class="details-body share-sidebar-content">
+              <div class="share-sidebar-header">
+                <div>
+                  <p class="eyebrow">扫码打开</p>
+                  <h2>手机一扫就能进入</h2>
+                </div>
+                <button id="copyShareUrlBtn" class="secondary small-btn" type="button">复制地址</button>
+              </div>
+
+              <div class="share-sidebar-top">
+                <article class="status-card">
+                  <span class="label">推荐访问地址</span>
+                  <div id="urls" class="value">正在读取…</div>
+                </article>
+                <article class="status-card">
+                  <span class="label">实时同步</span>
+                  <div id="socketStatus" class="status-pill status-connecting">连接中…</div>
+                </article>
+              </div>
+
+              <div class="share-sidebar-body">
+                <div class="qr-frame qr-frame-compact">
+                  <img id="shareQrImage" alt="局域网分享二维码" hidden />
+                  <p id="shareQrPlaceholder" class="hint">正在生成二维码…</p>
+                </div>
+                <div class="share-sidebar-meta">
+                  <span class="label">当前推荐地址</span>
+                  <div id="primaryShareUrl" class="value">正在读取…</div>
+                  <p class="hint">建议优先给同一 Wi‑Fi 下的手机扫码，或复制这个地址直接打开。</p>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details id="overviewDetails" class="details-panel overview-details">
+            <summary class="details-summary overview-summary">
+              <div class="details-summary-copy">
+                <strong>共享看板</strong>
+                <span class="hint">记录、设备与存储概况</span>
+              </div>
+            </summary>
+            <div class="details-body overview-details-body">
+              <section class="overview-card">
+                <div class="stats-grid">
+                  <article class="stat-card">
+                    <span class="label">活跃记录</span>
+                    <strong id="statsActiveCount" class="stat-value">--</strong>
+                  </article>
+                  <article class="stat-card">
+                    <span class="label">回收站</span>
+                    <strong id="statsTrashCount" class="stat-value">--</strong>
+                  </article>
+                  <article class="stat-card">
+                    <span class="label">置顶</span>
+                    <strong id="statsPinnedCount" class="stat-value">--</strong>
+                  </article>
+                  <article class="stat-card">
+                    <span class="label">收藏</span>
+                    <strong id="statsFavoriteCount" class="stat-value">--</strong>
+                  </article>
+                  <article class="stat-card">
+                    <span class="label">已批准设备</span>
+                    <strong id="statsApprovedDevices" class="stat-value">--</strong>
+                  </article>
+                  <article class="stat-card">
+                    <span class="label">存储占用</span>
+                    <strong id="statsStorageBytes" class="stat-value">--</strong>
+                  </article>
+                </div>
+                <p id="statsFootnote" class="overview-footnote hint">等待设备接入后加载统计…</p>
+              </section>
+            </div>
+          </details>
+
+          <details id="textSnippetsDetails" class="card details-panel snippets-details">
+            <summary class="details-summary">
+              <div class="details-summary-copy">
+                <strong>常用文字</strong>
+                <span class="hint">保存常用文字，一键复制或发送</span>
+              </div>
+            </summary>
+            <div class="details-body snippets-body">
+              <div id="snippetsList" class="snippets-list">
+                <p class="empty snippets-empty">还没有保存常用文字。</p>
+              </div>
+              <div class="snippets-add-form">
+                <label for="snippetTitleInput">标题（可选）</label>
+                <input id="snippetTitleInput" type="text" maxlength="60" placeholder="例如：家庭地址 / 银行账号" />
+                <label for="snippetContentInput">内容</label>
+                <textarea id="snippetContentInput" rows="2" maxlength="5000" placeholder="输入要保存的文字内容…"></textarea>
+                <div class="action-row compact-row">
+                  <button id="addSnippetBtn" class="primary" type="button">保存常用文字</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details id="bookmarkletDetails" class="card details-panel bookmarklet-card">
+            <summary class="details-summary bookmarklet-summary">
+              <div class="details-summary-copy">
+                <strong>网页一键发送</strong>
+                <span class="hint">从任意网页发送内容到这里</span>
+              </div>
+            </summary>
+            <div class="details-body bookmarklet-body">
+              <p class="hint">在任意网页选中文字后点击书签，就能把选中内容发送到这里。没选中文字则发送页面标题和网址。</p>
+              <div class="bookmarklet-drag-zone">
+                <a id="bookmarkletLink" class="bookmarklet-link" href="#">发送到局域网</a>
+                <p class="hint">把上面的按钮拖到浏览器书签栏即可使用。</p>
+              </div>
+              <div class="bookmarklet-manual">
+                <label>手动复制书签代码</label>
+                <code id="bookmarkletCode" class="bookmarklet-code">正在生成…</code>
+                <div class="action-row compact-row">
+                  <button id="copyBookmarkletBtn" class="secondary" type="button">复制代码</button>
+                  <button id="refreshBookmarkletBtn" class="secondary" type="button">刷新地址</button>
+                </div>
+              </div>
+              <details class="details-panel bookmarklet-help-details">
+                <summary class="details-summary">
+                  <div class="details-summary-copy">
+                    <strong>使用说明</strong>
+                  </div>
+                </summary>
+                <div class="details-body">
+                  <ol class="bookmarklet-steps">
+                    <li>把上方蓝色按钮拖到浏览器书签栏（如果看不到书签栏，按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> 显示）。</li>
+                    <li>打开任意网页，选中想发送的文字。</li>
+                    <li>点击书签栏里的"发送到局域网"。</li>
+                    <li>回到本页面即可看到发送的内容。</li>
+                  </ol>
+                  <p class="hint">书签工具只在同一局域网下有效。如果服务器地址变了，需要点"刷新地址"重新生成。</p>
+                </div>
+              </details>
+            </div>
+          </details>
+        </aside>
+      </section>
+
+      <section id="recordsSection" class="card scroll-target records-workspace">
+        <div class="feed-tools">
+          <div class="record-quick-row">
+            <div class="view-tabs" role="tablist" aria-label="记录视图">
+              <button id="activeViewBtn" class="tab-btn is-active" type="button">共享区</button>
+              <button id="trashViewBtn" class="tab-btn" type="button">回收站</button>
+            </div>
+            <input id="searchInput" class="filter-search record-quick-search" type="text" placeholder="搜索发送人、文字、文件名…" />
+            <button id="refreshBtn" class="secondary" type="button">刷新</button>
+          </div>
+
+          <div class="record-tools-toolbar">
+            <details id="recordFiltersDetails" class="details-panel record-tool-details record-filters-details">
+              <summary class="details-summary">
+                <div class="details-summary-copy">
+                  <strong>筛选与分组</strong>
+                  <span class="hint">发送人、类型、状态和日期范围</span>
+                </div>
+              </summary>
+              <div class="details-body">
+                <div class="filter-grid">
+                  <select id="senderFilter">
+                    <option value="all">全部发送人</option>
+                  </select>
+                  <select id="typeFilter">
+                    <option value="all">全部类型</option>
+                    <option value="message">仅文字</option>
+                    <option value="file">仅文件</option>
+                    <option value="image">仅图片</option>
+                    <option value="video">仅视频</option>
+                    <option value="audio">仅音频</option>
+                    <option value="pdf">仅 PDF</option>
+                    <option value="text">仅文本文件</option>
+                  </select>
+                  <select id="groupBySelect" aria-label="记录时间视图">
+                    <option value="day">按日</option>
+                    <option value="week">按周</option>
+                    <option value="month">按月</option>
+                  </select>
+                  <select id="todoFilter">
+                    <option value="all">全部状态</option>
+                    <option value="none">普通记录</option>
+                    <option value="todo">待处理</option>
+                    <option value="doing">处理中</option>
+                    <option value="done">已完成</option>
+                  </select>
+                  <input id="tagFilterInput" class="filter-tag-search" type="text" placeholder="按标签筛选…" />
+                  <div class="filter-date-range">
+                    <input id="dateFromInput" type="date" aria-label="开始日期" />
+                    <input id="dateToInput" type="date" aria-label="结束日期" />
+                  </div>
+                  <label class="filter-check filter-toggle" for="pinnedOnlyToggle">
+                    <input id="pinnedOnlyToggle" type="checkbox" />
+                    <span>只看置顶</span>
+                  </label>
+                  <label class="filter-check filter-toggle" for="favoriteOnlyToggle">
+                    <input id="favoriteOnlyToggle" type="checkbox" />
+                    <span>只看收藏</span>
+                  </label>
+                </div>
+              </div>
+            </details>
+
+            <details id="recordBatchDetails" class="details-panel record-tool-details record-batch-details" hidden>
+              <summary class="details-summary">
+                <div class="details-summary-copy">
+                  <strong id="recordBatchTitle">批量处理</strong>
+                  <span id="recordBatchHint" class="hint">选择记录后显示</span>
+                </div>
+              </summary>
+              <div class="details-body">
+                <div class="selection-toolbar">
+                  <div class="selection-summary-row">
+                    <span id="selectionSummary" class="hint">未选择记录</span>
+                    <button id="selectVisibleBtn" class="secondary" type="button">全选当前结果</button>
+                    <button id="clearSelectionBtn" class="secondary" type="button">清空选择</button>
+                  </div>
+                  <div class="selection-actions-grid">
+                    <div class="selection-group">
+                      <select id="batchTodoStatusSelect">
+                        <option value="todo">批量设为待处理</option>
+                        <option value="doing">批量设为处理中</option>
+                        <option value="done">批量设为已完成</option>
+                        <option value="none">批量清除状态</option>
+                      </select>
+                      <button id="applyBatchTodoBtn" class="secondary" type="button">应用状态</button>
+                    </div>
+                    <div class="selection-group selection-group-tags">
+                      <input id="batchTagsInput" type="text" placeholder="批量标签（逗号分隔）" />
+                      <button id="addBatchTagsBtn" class="secondary" type="button">追加标签</button>
+                      <button id="replaceBatchTagsBtn" class="secondary" type="button">覆盖标签</button>
+                      <button id="clearBatchTagsBtn" class="secondary" type="button">清空标签</button>
+                    </div>
+                    <div class="selection-group selection-group-danger">
+                      <button id="batchDownloadZipBtn" class="secondary" type="button">打包下载 ZIP</button>
+                      <button id="batchTrashBtn" class="danger" type="button">批量移到回收站</button>
+                      <button id="batchRestoreBtn" class="secondary" type="button" hidden>批量恢复</button>
+                      <button id="batchDeleteBtn" class="danger" type="button" hidden>批量彻底删除</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="feed-status-row">
+            <p id="feedMeta" class="hint feed-meta-line">正在准备记录列表…</p>
+            <div class="pagination-bar" aria-label="记录分页">
+              <label class="pagination-size" for="pageSizeSelect">
+                <span>每页</span>
+                <input
+                  id="pageSizeSelect"
+                  type="number"
+                  min="1"
+                  max="200"
+                  step="1"
+                  inputmode="numeric"
+                  aria-label="每页显示条数"
+                  value="50"
+                />
+              </label>
+              <button id="prevPageBtn" class="secondary small-btn" type="button">上一页</button>
+              <span id="pageIndicator" class="hint pagination-indicator">第 1 / 1 页</span>
+              <button id="nextPageBtn" class="secondary small-btn" type="button">下一页</button>
+            </div>
+          </div>
+
+          <details id="recordDangerPanel" class="details-panel record-danger-details" hidden>
+            <summary class="details-summary">
+              <div class="details-summary-copy">
+                <strong>危险操作</strong>
+                <span class="hint">仅回收站视图下使用</span>
+              </div>
+            </summary>
+            <div class="details-body">
+              <div class="danger-panel record-danger-panel">
+                <div class="danger-panel-copy">
+                  <strong>清空回收站</strong>
+                  <p class="hint">会彻底删除所有已放入回收站的记录，且无法恢复。</p>
+                </div>
+                <button id="clearTrashBtn" class="danger filter-danger-btn" type="button" hidden>清空回收站</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div id="feed" class="feed">
+          <p class="empty">正在加载记录…</p>
+        </div>
+      </section>
+
+      <section id="journalSection" class="card scroll-target journal-workspace">
+        <div class="feed-header journal-header">
+          <div>
+            <p class="eyebrow">私密空间</p>
+            <h2>日记</h2>
+            <p class="subtle section-subtitle">默认不进入共享区；按今天、时间线、文件夹与月历整理你的文字、图片、录音和附件。</p>
+          </div>
+          <div class="action-row compact-row journal-header-actions">
+            <button id="journalContinueTodayBtn" class="secondary" type="button">继续今天</button>
+            <button id="journalNewEntryBtn" class="primary" type="button">添加笔记</button>
+          </div>
+        </div>
+
+        <div class="journal-shell">
+          <aside class="journal-sidebar">
+            <section class="journal-quick-note-card">
+              <div class="journal-quick-note-head">
+                <strong>快速笔记</strong>
+                <span class="hint">一句话先记下来</span>
+              </div>
+              <textarea id="journalQuickNoteInput" rows="3" maxlength="5000" placeholder="例如：晚点补成完整笔记…"></textarea>
+              <div class="action-row compact-row">
+                <button id="journalQuickNoteBtn" class="primary" type="button">快速保存</button>
+              </div>
+            </section>
+
+            <div class="view-tabs journal-view-tabs" role="tablist" aria-label="日记视图">
+              <button id="journalViewTodayBtn" class="tab-btn is-active" type="button">今天</button>
+              <button id="journalViewRecentBtn" class="tab-btn" type="button">最近</button>
+              <button id="journalViewTimelineBtn" class="tab-btn" type="button">时间线</button>
+              <button id="journalViewFoldersBtn" class="tab-btn" type="button">文件夹</button>
+              <button id="journalViewFavoritesBtn" class="tab-btn" type="button">收藏</button>
+              <button id="journalViewCalendarBtn" class="tab-btn" type="button">月历</button>
+              <button id="journalViewTrashBtn" class="tab-btn" type="button">回收站</button>
+            </div>
+
+            <div class="journal-sidebar-tools">
+              <input id="journalSearchInput" type="text" placeholder="搜索标题、正文或标签…" />
+              <div class="journal-filter-grid">
+                <select id="journalFolderFilterSelect">
+                  <option value="all">全部文件夹</option>
+                </select>
+                <input id="journalTagFilterInput" type="text" placeholder="按标签筛选…" />
+              </div>
+            </div>
+
+            <div id="journalMonthToolbar" class="journal-month-toolbar" hidden>
+              <button id="journalMonthPrevBtn" class="secondary small-btn" type="button">上月</button>
+              <strong id="journalMonthLabel">本月</strong>
+              <button id="journalMonthNextBtn" class="secondary small-btn" type="button">下月</button>
+            </div>
+
+            <div class="journal-tag-panel">
+              <div class="journal-panel-head">
+                <strong>标签</strong>
+                <span id="journalTagPanelHint" class="hint">点击即可筛选</span>
+              </div>
+              <div id="journalTagList" class="journal-tag-list">
+                <p class="empty">还没有标签。</p>
+              </div>
+            </div>
+
+            <div class="journal-folder-toolbar" hidden id="journalFolderToolbar">
+              <div class="journal-panel-head">
+                <strong>文件夹管理</strong>
+                <button id="journalCreateFolderBtn" class="secondary small-btn" type="button">新建文件夹</button>
+              </div>
+            </div>
+
+            <div id="journalCalendarGrid" class="journal-calendar-grid" hidden></div>
+            <div id="journalFolderList" class="journal-folder-list" hidden></div>
+
+            <div id="journalEntryList" class="journal-entry-list">
+              <p class="empty">正在加载日记…</p>
+            </div>
+          </aside>
+
+          <section class="journal-editor">
+            <div class="journal-editor-chrome">
+              <div class="journal-editor-status">
+                <span id="journalAutosaveStatus" class="hint">自动保存开启</span>
+                <span id="journalWordCount" class="hint">0 字</span>
+              </div>
+              <div class="action-row compact-row journal-export-actions">
+                <button id="journalExportCurrentBtn" class="secondary" type="button">导出 Markdown</button>
+                <button id="journalExportZipBtn" class="secondary" type="button">导出 ZIP</button>
+              </div>
+            </div>
+
+            <div id="journalEmptyState" class="journal-empty-state">
+              <h3>从今天开始写</h3>
+              <p class="hint">左侧可以按今天、时间线、文件夹和收藏查看；右侧支持自动保存、模板、附件与导出。</p>
+              <div class="action-row compact-row">
+                <button id="journalEmptyCreateBtn" class="primary" type="button">写第一条笔记</button>
+              </div>
+            </div>
+
+            <form id="journalEditorForm" class="journal-editor-form" hidden>
+              <input id="journalTitleInput" type="text" maxlength="120" placeholder="给今天起个标题（可选）" />
+
+              <div class="journal-meta-grid">
+                <div>
+                  <label for="journalDateInput">日期</label>
+                  <input id="journalDateInput" type="date" />
+                </div>
+                <div>
+                  <label for="journalFolderInput">文件夹</label>
+                  <input id="journalFolderInput" type="text" list="journalFolderSuggestions" placeholder="例如：生活/日常" />
+                  <datalist id="journalFolderSuggestions"></datalist>
+                </div>
+                <div>
+                  <label for="journalTagsInput">标签</label>
+                  <input id="journalTagsInput" type="text" placeholder="例如：复盘, 灵感, 重要" />
+                </div>
+              </div>
+
+              <div class="journal-template-toolbar">
+                <select id="journalTemplateSelect">
+                  <option value="">选择模板</option>
+                </select>
+                <button id="journalApplyTemplateBtn" class="secondary" type="button">套用模板</button>
+                <button id="journalSaveTemplateBtn" class="secondary" type="button">存为模板</button>
+              </div>
+
+              <div class="view-tabs journal-editor-mode-tabs" role="tablist" aria-label="编辑模式">
+                <button id="journalModeEditBtn" class="tab-btn is-active" type="button">编辑</button>
+                <button id="journalModePreviewBtn" class="tab-btn" type="button">预览</button>
+                <button id="journalModeSplitBtn" class="tab-btn" type="button">分栏</button>
+              </div>
+
+              <div class="journal-markdown-toolbar">
+                <button id="journalMdHeadingBtn" class="secondary small-btn" type="button">标题</button>
+                <button id="journalMdBoldBtn" class="secondary small-btn" type="button">加粗</button>
+                <button id="journalMdItalicBtn" class="secondary small-btn" type="button">斜体</button>
+                <button id="journalMdListBtn" class="secondary small-btn" type="button">列表</button>
+                <button id="journalMdTaskBtn" class="secondary small-btn" type="button">任务</button>
+                <button id="journalMdQuoteBtn" class="secondary small-btn" type="button">引用</button>
+                <button id="journalMdCodeBtn" class="secondary small-btn" type="button">代码</button>
+                <button id="journalMdLinkBtn" class="secondary small-btn" type="button">链接</button>
+                <button id="journalMdDividerBtn" class="secondary small-btn" type="button">分隔线</button>
+                <span class="hint">支持 Markdown 语法</span>
+              </div>
+
+              <div id="journalMarkdownStage" class="journal-markdown-stage" data-mode="edit">
+                <textarea id="journalContentInput" rows="12" maxlength="100000" placeholder="写下今天的想法、计划、照片说明或语音记录…"></textarea>
+                <div id="journalMarkdownPreviewPane" class="journal-markdown-preview-pane" hidden>
+                  <aside id="journalMarkdownToc" class="journal-markdown-toc" hidden></aside>
+                  <article id="journalMarkdownPreview" class="journal-markdown-preview"></article>
+                </div>
+              </div>
+
+              <div class="journal-editor-actions">
+                <div class="action-row compact-row">
+                  <button id="journalAddAttachmentBtn" class="secondary" type="button">添加附件</button>
+                  <button id="journalArchiveHintBtn" class="secondary" type="button">从共享记录归档</button>
+                </div>
+                <div class="action-row compact-row journal-toggle-actions">
+                  <label class="filter-check filter-toggle" for="journalFavoriteToggle">
+                    <input id="journalFavoriteToggle" type="checkbox" />
+                    <span>收藏</span>
+                  </label>
+                  <label class="filter-check filter-toggle" for="journalPinnedToggle">
+                    <input id="journalPinnedToggle" type="checkbox" />
+                    <span>置顶</span>
+                  </label>
+                  <button id="journalDeleteEntryBtn" class="danger" type="button">移到回收站</button>
+                  <button id="journalRestoreEntryBtn" class="secondary" type="button" hidden>恢复日记</button>
+                  <button id="journalDeleteForeverBtn" class="danger" type="button" hidden>彻底删除</button>
+                </div>
+              </div>
+
+              <input id="journalAttachmentInput" type="file" multiple hidden />
+              <div id="journalAttachmentsList" class="journal-attachments-list">
+                <p class="empty">还没有附件。</p>
+              </div>
+
+              <details id="journalRevisionsDetails" class="details-panel journal-revisions-details">
+                <summary class="details-summary">
+                  <div class="details-summary-copy">
+                    <strong>版本历史</strong>
+                    <span class="hint">保留最近自动保存版本，可随时回退</span>
+                  </div>
+                </summary>
+                <div class="details-body">
+                  <div id="journalRevisionsList" class="journal-revisions-list">
+                    <p class="empty">还没有版本记录。</p>
+                  </div>
+                </div>
+              </details>
+            </form>
+          </section>
+        </div>
+        <button id="journalFabBtn" class="journal-fab primary" type="button" aria-label="添加笔记">＋</button>
+      </section>
+
+      <dialog id="journalArchiveDialog" class="edit-dialog">
+        <form id="journalArchiveForm" method="dialog" class="edit-form">
+          <div class="edit-head">
+            <h3>归档到日记</h3>
+            <button id="closeJournalArchiveBtn" class="icon-btn" type="button" aria-label="关闭">×</button>
+          </div>
+          <label for="journalArchiveFolderInput">归档到文件夹</label>
+          <input id="journalArchiveFolderInput" type="text" placeholder="例如：归档/网页收藏" />
+          <label for="journalArchiveTagsInput">附加标签</label>
+          <input id="journalArchiveTagsInput" type="text" placeholder="例如：网页, 待整理" />
+          <div class="action-row compact-row">
+            <button id="confirmJournalArchiveBtn" class="primary" type="submit">归档</button>
+            <button id="cancelJournalArchiveBtn" class="secondary" type="button">取消</button>
+          </div>
+        </form>
+      </dialog>
+
+      <section id="deviceManagementSection" class="card scroll-target management-workspace" hidden>
+        <div class="feed-header">
+          <div>
+            <p class="eyebrow">管理台</p>
+            <h2>主设备专用管理区</h2>
+            <p id="deviceAdminSummary" class="subtle section-subtitle">仅主设备可查看。</p>
+          </div>
+          <button id="refreshDevicesBtn" class="secondary" type="button">刷新设备</button>
+        </div>
+
+        <nav class="section-subnav" aria-label="设备管理导航">
+          <button class="section-subnav-btn is-active" type="button" data-target="deviceApprovalSection">设备审批</button>
+          <button class="section-subnav-btn" type="button" data-target="ownerToolsDetails">主设备工具</button>
+          <button class="section-subnav-btn" type="button" data-target="accessLogsSection">访问记录</button>
+        </nav>
+
+        <details id="ownerToolsDetails" class="details-panel" hidden>
+          <summary class="details-summary">
+            <div class="details-summary-copy">
+              <strong>主设备工具（高级）</strong>
+              <span class="hint">恢复码、自动清理、完整备份与导入恢复</span>
+            </div>
+          </summary>
+
+          <div id="ownerToolsPanel" class="owner-tools-grid">
+            <section class="admin-section owner-tools-section">
+              <h3>恢复码</h3>
+              <p class="hint">妥善保存恢复码：其他设备可使用此码获取主设备权限。</p>
+              <p class="warning-note">恢复码一旦泄露，别人就能直接接管当前服务的主设备权限。</p>
+              <div class="recovery-code-row">
+                <code id="ownerRecoveryCodeValue" class="recovery-code-value">正在加载…</code>
+                <button id="rotateRecoveryCodeBtn" class="secondary" type="button">生成新恢复码</button>
+              </div>
+            </section>
+
+            <section class="admin-section owner-tools-section">
+              <h3>访客投递箱</h3>
+              <p class="hint">开启后，任何拿到专属链接的人都只能投递文字 / 文件，不能查看历史记录。</p>
+              <label class="filter-check filter-toggle" for="guestDropEnabledToggle">
+                <input id="guestDropEnabledToggle" type="checkbox" />
+                <span>启用访客投递箱</span>
+              </label>
+              <div class="guest-drop-link-box">
+                <code id="guestDropLinkValue" class="guest-drop-link-value">正在生成…</code>
+              </div>
+              <div class="action-row compact-row">
+                <button id="copyGuestDropLinkBtn" class="secondary" type="button">复制投递链接</button>
+                <button id="rotateGuestDropLinkBtn" class="secondary" type="button">生成新链接</button>
+              </div>
+              <p id="guestDropStatus" class="hint">关闭后，旧链接也会立即失效。</p>
+            </section>
+
+            <section class="admin-section owner-tools-section">
+              <h3>自动备份计划</h3>
+              <p class="hint">默认每 7 天自动生成一次完整备份，保存在本机备份目录中。</p>
+              <div class="owner-tools-form">
+                <div class="owner-tools-settings-grid">
+                  <div class="owner-tools-field">
+                    <label class="filter-check filter-toggle" for="autoBackupEnabledToggle">
+                      <input id="autoBackupEnabledToggle" type="checkbox" />
+                      <span>启用自动备份</span>
+                    </label>
+                    <p class="hint owner-tools-field-hint">关闭后不会自动生成新的计划备份。</p>
+                  </div>
+
+                  <div class="owner-tools-field">
+                    <label for="autoBackupIntervalDays">备份间隔</label>
+                    <div class="owner-tools-input-row">
+                      <input id="autoBackupIntervalDays" type="number" min="1" max="365" step="1" />
+                      <span class="owner-tools-input-suffix">天</span>
+                    </div>
+                    <p class="hint owner-tools-field-hint">建议按你的使用频率调整；默认每 7 天一份。</p>
+                  </div>
+
+                  <div class="owner-tools-field">
+                    <label>备份目录</label>
+                    <code id="autoBackupDirectoryValue" class="recovery-code-value">正在加载…</code>
+                    <p class="hint owner-tools-field-hint">自动备份会写到这里，并自动保留最近几份。</p>
+                    <div class="action-row compact-row owner-tools-inline-actions">
+                      <button id="openAutoBackupFolderBtn" class="secondary" type="button">打开备份目录</button>
+                    </div>
+                  </div>
+
+                  <div class="owner-tools-field">
+                    <label>上次自动备份</label>
+                    <strong id="autoBackupLastRunValue" class="owner-tools-metric-value">尚未执行</strong>
+                    <p id="autoBackupLastRunMeta" class="hint owner-tools-field-hint">首次启用后会按计划执行。</p>
+                  </div>
+
+                  <div class="owner-tools-field">
+                    <label>下次计划时间</label>
+                    <strong id="autoBackupNextRunValue" class="owner-tools-metric-value">尚未安排</strong>
+                    <p id="autoBackupErrorMessage" class="hint owner-tools-field-hint">当前没有自动备份错误。</p>
+                  </div>
+                </div>
+
+                <div class="action-row compact-row owner-tools-actions">
+                  <button id="saveAutoBackupSettingsBtn" class="primary" type="button">保存自动备份设置</button>
+                  <button id="runAutoBackupBtn" class="secondary" type="button">立即执行一次</button>
+                </div>
+              </div>
+              <p id="autoBackupStatus" class="hint">自动备份状态将在这里显示。</p>
+              <div class="auto-backup-files-panel">
+                <div class="feed-header feed-header-compact">
+                  <div>
+                    <h4>最近自动备份</h4>
+                    <p class="subtle section-subtitle">可直接下载指定备份，或在主机上打开备份目录。</p>
+                  </div>
+                </div>
+                <div id="autoBackupFilesList" class="access-log-summary-list">
+                  <p class="empty">正在加载自动备份记录…</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="admin-section owner-tools-section">
+              <h3>自动清理</h3>
+              <div class="owner-tools-form">
+                <div class="owner-tools-settings-grid">
+                  <div class="owner-tools-field">
+                    <label for="cleanupTrashRetentionDays">回收站保留天数</label>
+                    <div class="owner-tools-input-row">
+                      <input id="cleanupTrashRetentionDays" type="number" min="0" max="3650" step="1" />
+                      <span class="owner-tools-input-suffix">天</span>
+                    </div>
+                    <p class="hint owner-tools-field-hint">填 0 表示不自动删除。</p>
+                  </div>
+
+                  <div class="owner-tools-field">
+                    <label for="cleanupAccessLogRetentionDays">访问日志保留天数</label>
+                    <div class="owner-tools-input-row">
+                      <input id="cleanupAccessLogRetentionDays" type="number" min="0" max="3650" step="1" />
+                      <span class="owner-tools-input-suffix">天</span>
+                    </div>
+                    <p class="hint owner-tools-field-hint">填 0 表示只按条数裁剪。</p>
+                  </div>
+
+                  <div class="owner-tools-field">
+                    <label for="cleanupMaxStoredAccessLogs">最多保留访问日志条数</label>
+                    <div class="owner-tools-input-row">
+                      <input id="cleanupMaxStoredAccessLogs" type="number" min="20" max="50000" step="1" />
+                      <span class="owner-tools-input-suffix">条</span>
+                    </div>
+                    <p class="hint owner-tools-field-hint">建议保留一个便于排查问题的上限。</p>
+                  </div>
+                </div>
+
+                <div class="action-row compact-row owner-tools-actions">
+                  <button id="saveCleanupSettingsBtn" class="primary" type="button">保存清理设置</button>
+                  <button id="runCleanupBtn" class="secondary" type="button">立即执行清理</button>
+                  <button id="exportBackupBtn" class="secondary" type="button">导出完整备份 ZIP</button>
+                </div>
+              </div>
+              <p id="ownerToolsStatus" class="hint">仅主设备可配置。</p>
+            </section>
+
+            <section class="admin-section owner-tools-section danger-zone">
+              <h3>导入恢复</h3>
+              <p class="hint">导入之前会先自动为当前数据生成一个恢复点 ZIP，便于回退。</p>
+              <p class="warning-note">导入恢复会覆盖当前数据；请确认备份来源可信，并在可信局域网环境中执行。</p>
+              <div class="owner-tools-form">
+                <label for="importBackupInput">选择备份 ZIP</label>
+                <input id="importBackupInput" type="file" accept=".zip,application/zip" />
+
+                <label class="filter-check filter-toggle" for="keepCurrentDeviceOwnerToggle">
+                  <input id="keepCurrentDeviceOwnerToggle" type="checkbox" checked />
+                  <span>恢复后保持当前设备为主设备（推荐）</span>
+                </label>
+
+                <div class="action-row compact-row">
+                  <button id="importBackupBtn" class="danger" type="button">导入并恢复备份</button>
+                </div>
+              </div>
+              <p id="backupImportStatus" class="hint">仅支持导入本应用导出的完整备份 ZIP。</p>
+            </section>
+          </div>
+        </details>
+
+        <div class="admin-grid">
+          <section id="deviceApprovalSection" class="admin-section scroll-target">
+            <h3>设备审批</h3>
+            <div id="devicesList" class="devices-list">
+              <p class="empty">正在加载设备列表…</p>
+            </div>
+          </section>
+
+          <section id="accessLogsSection" class="admin-section scroll-target">
+            <h3>访问记录</h3>
+            <div id="accessLogSummaryList" class="access-log-summary-list">
+              <p class="empty">正在汇总访问记录…</p>
+            </div>
+
+            <details id="accessLogDetails" class="details-panel admin-details-panel">
+              <summary class="details-summary">
+                <div class="details-summary-copy">
+                  <strong>原始访问记录</strong>
+                  <span class="hint">保留最近的访问与审批流水，适合排查具体操作</span>
+                </div>
+              </summary>
+              <div class="details-body access-log-details-body">
+                <div id="accessLogsList" class="access-logs-list">
+                  <p class="empty">正在加载访问记录…</p>
+                </div>
+              </div>
+            </details>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="editDialog" class="edit-dialog">
+      <form id="editForm" method="dialog" class="edit-form">
+        <div class="edit-head">
+          <h3 id="editTitle">编辑记录</h3>
+          <button id="closeEditBtn" class="icon-btn" type="button" aria-label="关闭">×</button>
+        </div>
+
+        <label for="editSender">名字</label>
+        <input id="editSender" type="text" maxlength="30" />
+
+        <label id="editTextLabel" for="editText">内容</label>
+            <textarea id="editText" rows="5" maxlength="100000"></textarea>
+
+        <div class="compose-meta-grid">
+          <div>
+            <label for="editTodoStatus">待办状态</label>
+            <select id="editTodoStatus">
+              <option value="none">普通记录</option>
+              <option value="todo">待处理</option>
+              <option value="doing">处理中</option>
+              <option value="done">已完成</option>
+            </select>
+          </div>
+          <div>
+            <label for="editTagsInput">标签</label>
+            <input id="editTagsInput" type="text" placeholder="例如：报销, 打印, 重要" />
+          </div>
+        </div>
+
+        <div class="action-row compact-row">
+          <button id="saveEditBtn" class="primary" type="submit">保存修改</button>
+          <button id="cancelEditBtn" class="secondary" type="button">取消</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="itemTemplate">
+      <article class="item">
+        <div class="item-meta">
+          <div class="item-meta-left">
+            <label class="item-select-wrap" aria-label="选择记录">
+              <input class="item-select" type="checkbox" />
+            </label>
+            <div class="item-meta-copy">
+              <span class="item-sender"></span>
+              <div class="item-tags"></div>
+              <span class="item-time"></span>
+            </div>
+          </div>
+          <div class="item-actions"></div>
+        </div>
+        <div class="item-body"></div>
+      </article>
+    </template>
+
+    <template id="uploadJobTemplate">
+      <article class="upload-job">
+        <div class="upload-job-head">
+          <span class="upload-job-name"></span>
+          <span class="upload-job-state"></span>
+        </div>
+        <div class="upload-progress">
+          <div class="upload-progress-bar"></div>
+        </div>
+        <div class="upload-job-meta"></div>
+      </article>
+    </template>
+
+    <script src="/js/session.js"></script>
+    <script src="/js/features/clipboard.js"></script>
+    <script src="/js/features/uiIcons.js"></script>
+    <script src="/js/features/pwaManager.js"></script>
+    <script src="/js/features/pwaInstallHint.js"></script>
+    <script src="/js/features/buttonIcons.js"></script>
+    <script src="/js/features/buttonLoading.js"></script>
+    <script src="/js/features/toasts.js"></script>
+    <script src="/js/features/emptyStates.js"></script>
+    <script src="/js/features/loadingStates.js"></script>
+    <script src="/js/features/appChrome.js"></script>
+    <script src="/js/features/dashboard.js?v=3"></script>
+    <script src="/js/features/accessStateBanner.js?v=1"></script>
+    <script src="/js/features/fileKinds.js"></script>
+    <script src="/js/features/imageLightbox.js"></script>
+    <script src="/js/features/uploadFileHelpers.js"></script>
+    <script src="/js/features/grouping.js"></script>
+    <script src="/js/features/deviceAdmin.js"></script>
+    <script src="/js/features/ownerToolsAutoBackup.js"></script>
+    <script src="/js/features/ownerTools.js"></script>
+    <script src="/js/features/ownerRecovery.js"></script>
+    <script src="/js/features/uploadCoordinator.js"></script>
+    <script src="/js/features/journalTemplates.js"></script>
+    <script src="/js/features/journalMarkdown.js"></script>
+    <script src="/js/features/journalManager.js"></script>
+    <script src="/js/features/uiPanels.js"></script>
+    <script src="/js/features/sectionNav.js"></script>
+    <script src="/js/features/sessionRuntimeManager.js?v=3"></script>
+    <script src="/js/features/feedViewManager.js"></script>
+    <script src="/js/features/selectionManager.js"></script>
+    <script src="/js/features/dataManager.js"></script>
+    <script src="/js/features/itemsViewManager.js"></script>
+    <script src="/js/features/uploadsManager.js"></script>
+    <script src="/js/features/textSnippets.js"></script>
+    <script src="/js/features/voiceRecorder.js"></script>
+    <script src="/js/features/imageSaver.js"></script>
+    <script src="/js/features/bookmarklet.js"></script>
+    <script src="/js/features/appBindingsManager.js"></script>
+    <script src="/app.js?v=3"></script>
+  </body>
+</html>

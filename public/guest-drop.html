@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#356dff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="LAN Share" />
+    <title>访客投递箱</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="card">
+        <div class="feed-header">
+          <div>
+            <p class="eyebrow">访客投递箱</p>
+            <h1>只投递，不看历史</h1>
+            <p class="subtle section-subtitle">你可以提交文字、文件，或整个文件夹；不会看到局域网里的其他共享内容。</p>
+          </div>
+        </div>
+
+        <div class="feed-tools">
+          <label for="guestDropSenderInput">你的名字（可选）</label>
+          <input id="guestDropSenderInput" type="text" maxlength="30" placeholder="例如：小王 / 前台 / 访客手机" />
+
+          <label for="guestDropNoteInput">说明或留言（可选）</label>
+          <textarea id="guestDropNoteInput" rows="4" maxlength="100000" placeholder="例如：会后照片 / 待打印文件 / 补充说明"></textarea>
+
+          <label for="guestDropFileInput">选择文件</label>
+          <input id="guestDropFileInput" type="file" multiple />
+          <input id="guestDropFolderInput" type="file" webkitdirectory directory multiple hidden />
+
+          <div class="action-row compact-row">
+            <button id="guestDropPickFolderBtn" class="secondary" type="button">选择文件夹</button>
+            <button id="guestDropClearSelectionBtn" class="secondary" type="button">清空选择</button>
+            <button id="guestDropSubmitBtn" class="primary" type="button">提交投递</button>
+          </div>
+
+          <div class="guest-drop-selection">
+            <strong>当前选择</strong>
+            <p id="guestDropSelectionSummary" class="hint">还没有选择文件，可以只提交一段文字。</p>
+            <div id="guestDropSelectionList" class="upload-queue">
+              <p class="empty queue-empty">暂无待投递文件。</p>
+            </div>
+          </div>
+
+          <p id="guestDropStatusMessage" class="hint">正在验证投递链接…</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/features/pwaManager.js"></script>
+    <script src="/js/features/uploadFileHelpers.js"></script>
+    <script src="/js/features/guestDropPage.js"></script>
+    <script src="/guest-drop.js"></script>
+  </body>
+</html>
